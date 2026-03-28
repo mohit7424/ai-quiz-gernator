@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/figtree";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--font-sans: 'Figtree Variable', sans-serif;
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+	--radius: 0.625rem;
+	/* Light Mode Colors */
+	--background: #fefdfc;
+	--foreground: #1f0a06;
+	--card: #ffffff;
+	--card-foreground: #1f0a06;
+	--popover: #ffffff;
+	--popover-foreground: #1f0a06;
+	--primary: #ff5733;
+	--primary-foreground: #ffffff;
+	--secondary: #f8f0e9;
+	--secondary-foreground: #1f0a06;
+	--muted: #f1e4d6;
+	--muted-foreground: #4a180e;
+	--accent: #3366ff;
+	--accent-foreground: #ffffff;
+	--destructive: #ef4444;
+	--destructive-foreground: #ffffff;
+	--border: #f1e4d6;
+	--input: #f8f0e9;
+	--ring: #ff5733;
+	--sidebar: #fefdfc;
+	--sidebar-foreground: #1f0a06;
+	--chart-1: #ff5733;
+	--chart-2: #ff8166;
+	--chart-3: #ffab99;
+	--chart-4: #3366ff;
+	--chart-5: #f8f0e9;
+	--sidebar-primary: #ff5733;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #3366ff;
+	--sidebar-accent-foreground: #ffffff;
+	--sidebar-border: #f1e4d6;
+	--sidebar-ring: #ff5733;
+}
+
+.dark {
+	/* Dark Mode Colors */
+	--background: #081a25;
+	--foreground: #fdfefe;
+	--card: #0d293a;
+	--card-foreground: #fdfefe;
+	--popover: #0d293a;
+	--popover-foreground: #fdfefe;
+	--primary: #3498db;
+	--primary-foreground: #081a25;
+	--secondary: #11374f;
+	--secondary-foreground: #fdfefe;
+	--muted: #0d293a;
+	--muted-foreground: #ecf5f5;
+	--accent: #e74c3c;
+	--accent-foreground: #ffffff;
+	--destructive: #ef4444;
+	--destructive-foreground: #ffffff;
+	--border: #11374f;
+	--input: #0d293a;
+	--ring: #3498db;
+	--sidebar: #081a25;
+	--sidebar-foreground: #fdfefe;
+	--chart-1: #3498db;
+	--chart-2: #5faee3;
+	--chart-3: #8bc4ea;
+	--chart-4: #e74c3c;
+	--chart-5: #0d293a;
+	--sidebar-primary: #3498db;
+	--sidebar-primary-foreground: #081a25;
+	--sidebar-accent: #e74c3c;
+	--sidebar-accent-foreground: #ffffff;
+	--sidebar-border: #11374f;
+	--sidebar-ring: #3498db;
+}
+
+* {
+	border-color: var(--border);
+	outline-color: var(--ring);
+}
+
+body {
+	background-color: var(--background);
+	color: var(--foreground);
+	font-family: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overflow-x: hidden;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+	}
+  body {
+    @apply bg-background text-foreground;
+	}
+  html {
+    @apply font-sans;
+	}
+
+  select {
+		background-color: var(--card);
+		color: var(--foreground);
+	}
+
+  select option,
+  select optgroup {
+		background-color: var(--card);
+		color: var(--foreground);
+	}
+}

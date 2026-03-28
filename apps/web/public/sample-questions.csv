@@ -1,0 +1,4 @@
+subject,quiz_title,question,option_a,option_b,option_c,option_d,correct_option,difficulty,images,explanation
+Mathematics,Algebra Basics,What is the value of x in 2x + 6 = 14?,2,3,4,5,C,easy,,Subtract 6 from both sides and divide by 2.
+Physics,Motion and Forces,What is the SI unit of force?,Joule,Pascal,Newton,Watt,C,easy,,Force is measured in Newtons.
+Chemistry,Chemical Bonding,Which bond involves sharing of electrons?,Ionic bond,Covalent bond,Hydrogen bond,Metallic bond,B,medium,,Covalent bonds are formed by sharing electron pairs.

@@ -1,0 +1,101 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: parakh-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - classflow-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: parakh-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - classflow-network
+    restart: unless-stopped
+
+  server:
+    image: ghcr.io/${GHCR_NAMESPACE}/server:latest
+    pull_policy: always
+    container_name: parakh-server
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      ADMIN_BYPASS_KEY: ${ADMIN_BYPASS_KEY}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - classflow-network
+    restart: unless-stopped
+
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=classflow-network
+
+      - traefik.http.routers.parakh-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)
+      - traefik.http.routers.parakh-api.entrypoints=websecure
+      - traefik.http.routers.parakh-api.tls.certresolver=myresolver
+
+      - traefik.http.middlewares.parakh-strip.stripprefix.prefixes=/api
+      - traefik.http.routers.parakh-api.middlewares=parakh-strip
+
+      - traefik.http.services.parakh-api.loadbalancer.server.port=4000
+
+  worker:
+    image: ghcr.io/${GHCR_NAMESPACE}/worker:latest
+    pull_policy: always
+    container_name: parakh-worker
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+      - server
+    networks:
+      - classflow-network
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/${GHCR_NAMESPACE}/web:latest
+    pull_policy: always
+    container_name: parakh-web
+    depends_on:
+      - server
+    networks:
+      - classflow-network
+    restart: unless-stopped
+
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=classflow-network
+
+      - traefik.http.routers.parakh-web.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.parakh-web.entrypoints=websecure
+      - traefik.http.routers.parakh-web.tls.certresolver=myresolver
+
+      - traefik.http.services.parakh-web.loadbalancer.server.port=80
+
+networks:
+  classflow-network:
+    external: true
+
+volumes:
+  postgres-data:
+  redis-data:

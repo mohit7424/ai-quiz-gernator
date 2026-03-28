@@ -1,0 +1,23 @@
+# Use node for build
+FROM node:20-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+FROM base AS build
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
+COPY . /usr/src/app
+WORKDIR /usr/src/app
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# We must build all workspace dependencies first.
+# Using 'pnpm -r build' ensures they are built in the correct topological order.
+RUN pnpm -r build
+
+# Use Caddy for serving static files
+FROM caddy:2-alpine
+COPY --from=build /usr/src/app/apps/web/dist /usr/share/caddy
+COPY --from=build /usr/src/app/apps/web/Caddyfile /etc/caddy/Caddyfile
+EXPOSE 80

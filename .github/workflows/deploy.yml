@@ -1,0 +1,68 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      IMAGE_NAME: ghcr.io/jaisinghrajput/parakhquiz   # ✅ LOWERCASE FIX
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 🔐 Login to GHCR
+      - name: Login to GHCR
+        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u jaisinghrajput --password-stdin
+
+      # 🐳 Build & Push Server
+      - name: Build & Push Server
+        run: |
+          docker build -f docker/Dockerfile.server \
+            -t $IMAGE_NAME/server:latest .
+          docker push $IMAGE_NAME/server:latest
+
+      # 🐳 Build & Push Worker
+      - name: Build & Push Worker
+        run: |
+          docker build -f docker/Dockerfile.worker \
+            -t $IMAGE_NAME/worker:latest .
+          docker push $IMAGE_NAME/worker:latest
+
+      # 🐳 Build & Push Web
+      - name: Build & Push Web
+        run: |
+          docker build -f docker/Dockerfile.web \
+            -t $IMAGE_NAME/web:latest .
+          docker push $IMAGE_NAME/web:latest
+
+      # 🚀 Deploy to VPS
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            # 🔐 Login to GHCR on VPS
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u jaisinghrajput --password-stdin
+
+            cd /root/parakhQuiz   # ⚠️ make sure this path is correct
+
+            # Pull latest images
+            docker compose pull
+
+            # Restart containers
+            docker compose up -d
+
+            # Cleanup old images (save space)
+            docker image prune -af

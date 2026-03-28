@@ -1,0 +1,14 @@
+{
+  "name": "parakh-qz",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --stream -r run dev",
+    "dev:server": "pnpm --filter server run dev",
+    "dev:web": "pnpm --filter frontend run dev",
+    "dev:worker": "pnpm --filter @parakh/worker run dev",
+    "build": "pnpm --parallel --stream -r run build",
+    "install:all": "pnpm install -r"
+  },
+  "packageManager": "pnpm@10.30.3"
+}
